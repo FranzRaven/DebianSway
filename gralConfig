@@ -10,13 +10,14 @@ sudo wget -O /etc/apt/sources.list.d/noctalia-trixie.sources \
 
 sudo apt update
 sudo apt install -y noctalia
-
+**********************************************************************************************************
 IPC Keybinds
 
 Add these binds to your ~/.config/sway/config or the equivalent compositor configuration file:
 Terminal window
 
 exec noctalia
+exec --no-startup-id lxpolkit &
 set $ipc noctalia msg
 
 # Core binds
@@ -41,7 +42,9 @@ jack.properties = {
     node.latency = 128/48000
     node.lock-quantum = true
 }
-
+********************************************************************************************************
 sudo apt update && sudo apt install flatpak -y
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+apt install lxpolkit 
 
