@@ -24,6 +24,7 @@ set $ipc noctalia msg
 bindsym $mod+d exec $ipc panel-toggle launcher
 bindsym $mod+p exec $ipc panel-toggle control-center
 bindsym $mod+comma exec $ipc settings-toggle
+bindsym $mod+m exec $ipc bar-toggle 
 
 sudo apt update
 sudo apt install pipewire-jack pipewire-audio wireplumber libspa-0.2-jack
