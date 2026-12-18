@@ -1,0 +1,109 @@
+#+author: Da Franz
+#+title: Debian, empaquetado
+
+
+
+Crear Paquete DEB
+https://gemini.google.com/app/aa7bcbd9ae0c1a5d
+User prompt: crear un paquete .deb de un repo github(csound 7 release 7.0.0), paso a paso
+Response: Para empaquetar Csound 7.0.0 (publicado en octubre de 2026 en [github.com/csound/
+csound](https://github.com/csound/csound)) como .deb en Debian, la vía más limpia y
+mantenible es compilar con CMake en un directorio de staging (DESTDIR) y generar el paquete con
+dpkg-deb (o un árbol debian/ nativo si querés split de libcsound, plugins y headers). Evitá
+checkinstall en Csound si vas a mezclar librerías compartidas y plugins, porque suele dejar
+dependencias o conflictos mal declarados con paquetes de Csound 6.
+1. Preparar herramientas y dependencias base
+sudo apt update
+
+sudo apt install -y \
+
+git cmake ninja-build build-essential dpkg-dev debhelper \
+
+libsndfile1-dev libasound2-dev libjack-jackd2-dev libpulse-dev \
+
+liblo-dev libportsmf-dev libsmp-dev portaudio19-dev \
+
+fltk1.3-dev fluidsynth-dev libboost-dev python3-dev swig
+
+• Verificación: cmake --version y dpkg-deb --version deben devolver versiones instaladas sin
+errores. Si algún -dev no existe en tu rama de Debian (por ejemplo, si ya tenés csound 6
+instalado y querés aislar Csound 7), revisá BUILD.md dentro del repo.
+2. Clonar el release 7.0.0 y submódulos
+git clone --recurse-submodules --branch 7.0.0 --depth 1 \
+
+https://github.com/csound/csound.git csound-7.0.0
+
+cd csound-7.0.0
+
+• Verificación: git describe --tags debe indicar 7.0.0 (o el tag exacto) y no debe haber
+submódulos vacíos en third_party/.
+3. Configurar y compilar con CMake
+Compilá fuera del árbol fuente y usá un prefijo dedicado (por ejemplo /opt/csound7 si convivís con
+Csound 6 en el sistema, o /usr si va a reemplazarlo):
+cmake -S . -B build -G Ninja \
+
+-DCMAKE_BUILD_TYPE=Release \
+
+-DCMAKE_INSTALL_PREFIX=/usr \
+
+-DBUILD_SHARED_LIBS=ON
+
+cmake --build build -j"$(nproc)"
+
+• Verificación: Al finalizar, deben existir build/csound (o el binario principal del motor) y las
+librerías compartidas sin errores de enlace.
+4. Instalar en un directorio de staging (pkgroot)
+DESTDIR="$PWD/pkgroot" cmake --install build
+
+• Verificación: ls -la pkgroot/usr/bin pkgroot/usr/lib debe mostrar los ejecutables y
+bibliotecas listos para empaquetar.
+5. Armar la metadata del .deb y construir el paquete
+mkdir -p pkgroot/DEBIAN
+
+ARCH="$(dpkg --print-architecture)"
+
+cat <<EOF > pkgroot/DEBIAN/control
+
+Package: csound7
+Version: 7.0.0-1
+
+Section: sound
+
+Priority: optional
+
+Architecture: ${ARCH}
+
+Maintainer: Local Packager <local@example.invalid>
+
+Depends: libsndfile1, libasound2t64 | libasound2, libjack-jackd2-0 | libjack-0.125
+
+Conflicts: csound (<< 7.0.0)
+
+Description: Csound 7.0.0 audio and music computing system (packaged from source)
+
+EOF
+
+(Si tu Debian no usa t64, dejá libasound2 en Depends.)
+fakeroot dpkg-deb --build --root-owner-group pkgroot "../csound7_7.0.0-1_${ARCH}.deb"
+
+• Verificación: dpkg-deb --info "../csound7_7.0.0-1_${ARCH}.deb" y dpkg-deb --contents
+"../csound7_7.0.0-1_${ARCH}.deb" deben listar DEBIAN/control y las rutas bajo usr/.
+6. Instalar y comprobar
+sudo apt install -y "../csound7_7.0.0-1_${ARCH}.deb"
+
+csound --version
+
+• Verificación: El comando debe reportar 7.0.0 y ldd "$(which csound)" no debe mostrar not
+found.
+Si querés empaquetado Debian formal (dpkg-buildpackage)
+Para generar csound7, libcsound7-dev y paquetes de opcodes por separado:
+1. Creá debian/control, debian/rules (invocando dh $@ --buildsystem=cmake) y debian/
+changelog con 7.0.0-1.
+2. Ejecutá dpkg-buildpackage -us -uc -b desde la raíz del repo.
+
+
+
+
+Sources:
+1. Releases · csound/csound - GitHub
+2. Main repository for Csound - GitHub
