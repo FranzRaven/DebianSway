@@ -4,7 +4,7 @@ set -euo pipefail
 PREFIX="/opt/csound"
 SRC_DIR="${HOME}/src/csound"
 BUILD_DIR="${SRC_DIR}/build"
-BRANCH_OR_TAG="${CSOUND_REF:-7.0.0}" # En csound/csound, Csound 7.x está en 'develop' o en tags como 7.0.0
+BRANCH_OR_TAG="${CSOUND_REF: 7.0.0}" # En csound/csound, Csound 7.x está en 'develop' o en tags como 7.0.0
 
 echo "==> 1. Actualizando repositorios e instalando dependencias en Debian..."
 sudo apt-get update
