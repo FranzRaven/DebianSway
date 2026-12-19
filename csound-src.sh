@@ -4,7 +4,7 @@ sudo apt install libpipewire-0.3-dev libportaudio-ocaml-dev  libalsa-ocaml-dev l
 git clone   https://github.com/csound/csound  
 cd csound
 git fetch --tags
-git checkout tag/7.0.0
+git checkout tags/7.0.0
 
 mkdir Compis
 cd Compis
