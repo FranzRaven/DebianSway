@@ -10,9 +10,11 @@ mkdir Compis
 cd Compis
 cmake ../
 cmake --build .
-sudo cmake --install . --prefix /opt/csound-7
+sudo rm -r /opt/csound
+sudo cmake --install . --prefix /opt/csound
 
-sudo ln -s /opt/csound-7/bin/* /usr/bin	
+for file in /opt/csound/bin/* ;do sudo  rm   /usr/bin/"${file##*/}" ; done
+sudo ln -s /opt/csound/bin/* /usr/bin	
 sudo ldconfig
 cd ..	
 sudo rm -r Compis 
