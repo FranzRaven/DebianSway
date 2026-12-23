@@ -1,0 +1,22 @@
+sudo apt-get build-dep csound
+
+
+cd ~ 
+
+mkdir csound
+
+cd csound
+
+git clone https://github.com/csound/csound.git csound
+
+mkdir cs6make 
+
+cd cs6make 
+
+cmake ../csound
+
+make -j6 
+
+sudo make install 
+
+sudo ldconfig 
