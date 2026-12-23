@@ -1,10 +1,11 @@
-sudo apt update &&
+sudo apt update && 
 sudo apt install libpipewire-0.3-dev libportaudio-ocaml-dev  libalsa-ocaml-dev libpulse-ocaml-dev flex gettext bison libportmidi-dev libjack-jackd2-dev  git build-essential curl  wget 
 
+#sudo rm -r csound
 git clone   https://github.com/csound/csound  
 cd csound
 git fetch --tags
-git checkout tags/7.0.0
+git checkout tags/release
 
 mkdir Compis
 cd Compis
@@ -17,5 +18,7 @@ for file in /opt/csound/bin/* ;do sudo  rm   /usr/bin/"${file##*/}" ; done
 sudo ln -s /opt/csound/bin/* /usr/bin	
 sudo ldconfig
 cd ..	
-sudo rm -r Compis 
+sudo rm -r Compis
+
+sudo apt autoremove
 
